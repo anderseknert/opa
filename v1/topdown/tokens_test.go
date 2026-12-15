@@ -27,7 +27,7 @@ import (
 func TestParseTokenConstraints(t *testing.T) {
 	t.Parallel()
 
-	wallclock := ast.NumberTerm(int64ToJSONNumber(time.Now().UnixNano()))
+	wallclock := ast.IntNumberTerm(int(time.Now().UnixNano()))
 	t.Run("Empty", func(t *testing.T) {
 		t.Parallel()
 
@@ -129,7 +129,7 @@ OHoCIHmNX37JOqTcTzGn2u9+c8NlnvZ0uDvsd1BmKPaUmjmm
 		t.Parallel()
 
 		now := time.Now()
-		wallclock := ast.NumberTerm(int64ToJSONNumber(now.UnixNano()))
+		wallclock := ast.IntNumberTerm(int(now.UnixNano()))
 
 		t.Run("if provided, is parsed properly", func(t *testing.T) {
 			c := ast.NewObject()
@@ -715,7 +715,7 @@ func TestGetKeysFromCertOrJWKNamedCache(t *testing.T) {
 		}
 		bctx := BuiltinContext{
 			Context:                     t.Context(),
-			Time:                        ast.NumberTerm(int64ToJSONNumber(time.Now().UnixNano())),
+			Time:                        ast.IntNumberTerm(int(time.Now().UnixNano())),
 			InterQueryBuiltinValueCache: cache.NewInterQueryValueCache(t.Context(), &cache.Config{}),
 		}
 		constraints := ast.ObjectTerm(ast.Item(ast.StringTerm("cert"), ast.StringTerm(cert)))
@@ -872,7 +872,7 @@ func TestTopdownJWTDecodeVerifyIgnoresKeysOfUnknownAlgInJWKS(t *testing.T) {
 }
 `))
 
-	wallclock := ast.NumberTerm(int64ToJSONNumber(time.Now().UnixNano()))
+	wallclock := ast.IntNumberTerm(int(time.Now().UnixNano()))
 	constraints, err := parseTokenConstraints(BuiltinContext{Time: wallclock}, c)
 	if err != nil {
 		t.Fatal(err)
@@ -922,7 +922,7 @@ func TestBuiltinJWTDecodeVerify_TokenCache(t *testing.T) {
 	t.Run("no cache", func(t *testing.T) {
 		bctx := BuiltinContext{
 			Context: ctx,
-			Time:    ast.NumberTerm(int64ToJSONNumber(time.Now().UnixNano())),
+			Time:    ast.IntNumberTerm(int(time.Now().UnixNano())),
 		}
 
 		err := builtinJWTDecodeVerify(bctx, []*ast.Term{jwtTerm, keysTerm}, expectVerified(t, true))
@@ -944,7 +944,7 @@ func TestBuiltinJWTDecodeVerify_TokenCache(t *testing.T) {
 	t.Run("cache", func(t *testing.T) {
 		bctx := BuiltinContext{
 			Context:                     ctx,
-			Time:                        ast.NumberTerm(int64ToJSONNumber(time.Now().UnixNano())),
+			Time:                        ast.IntNumberTerm(int(time.Now().UnixNano())),
 			InterQueryBuiltinValueCache: cache.NewInterQueryValueCache(ctx, &config),
 		}
 
@@ -1002,7 +1002,7 @@ func TestBuiltinJWTDecodeVerify_TokenCache(t *testing.T) {
 			jwt := createJwtT(t, fmt.Sprintf(`{"i": "foo", "nbf": %d}`, 1))
 			jwtTerm := ast.NewTerm(ast.String(jwt))
 
-			bctx.Time = ast.NumberTerm(int64ToJSONNumber(int64(now)))
+			bctx.Time = ast.IntNumberTerm(int(now))
 
 			// Token's nbf is in the future, so it should not be verified.
 			err := builtinJWTDecodeVerify(bctx, []*ast.Term{jwtTerm, keysTerm}, expectVerified(t, false))
@@ -1017,7 +1017,7 @@ func TestBuiltinJWTDecodeVerify_TokenCache(t *testing.T) {
 
 			// Move time to the future, so the token is now valid.
 			now = time.Second * 2
-			bctx.Time = ast.NumberTerm(int64ToJSONNumber(int64(now)))
+			bctx.Time = ast.IntNumberTerm(int(now))
 
 			err = builtinJWTDecodeVerify(bctx, []*ast.Term{jwtTerm, keysTerm}, expectVerified(t, true))
 			if err != nil {
@@ -1032,7 +1032,7 @@ func TestBuiltinJWTDecodeVerify_TokenCache(t *testing.T) {
 			jwt := createJwtT(t, fmt.Sprintf(`{"i": "foo", "exp": %d}`, 1))
 			jwtTerm := ast.NewTerm(ast.String(jwt))
 
-			bctx.Time = ast.NumberTerm(int64ToJSONNumber(int64(now)))
+			bctx.Time = ast.IntNumberTerm(int(now))
 
 			// Token's exp is in the future, so it should be verified.
 			err := builtinJWTDecodeVerify(bctx, []*ast.Term{jwtTerm, keysTerm}, expectVerified(t, true))
@@ -1047,7 +1047,7 @@ func TestBuiltinJWTDecodeVerify_TokenCache(t *testing.T) {
 
 			// Move time to the future, so the token is now expired.
 			now = time.Second * 2
-			bctx.Time = ast.NumberTerm(int64ToJSONNumber(int64(now)))
+			bctx.Time = ast.IntNumberTerm(int(now))
 
 			err = builtinJWTDecodeVerify(bctx, []*ast.Term{jwtTerm, keysTerm}, expectVerified(t, false))
 			if err != nil {
@@ -1240,7 +1240,7 @@ func TestBuiltinJWTVerify_TokenCache(t *testing.T) {
 		t.Run(tc.note, func(t *testing.T) {
 			bctx := BuiltinContext{
 				Context:                     ctx,
-				Time:                        ast.NumberTerm(int64ToJSONNumber(time.Now().UnixNano())),
+				Time:                        ast.IntNumberTerm(int(time.Now().UnixNano())),
 				InterQueryBuiltinValueCache: cache.NewInterQueryValueCache(ctx, &cacheConfig),
 			}
 
@@ -1372,7 +1372,7 @@ func TestBuiltinJWTDecodeVerify(t *testing.T) {
 
 			bctx := BuiltinContext{
 				Context: ctx,
-				Time:    ast.NumberTerm(int64ToJSONNumber(time.Now().UnixNano())),
+				Time:    ast.IntNumberTerm(int(time.Now().UnixNano())),
 			}
 
 			keysTerm := ast.ObjectTerm(ast.Item(ast.StringTerm(tc.keyType), ast.StringTerm(tc.key)))

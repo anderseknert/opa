@@ -5,7 +5,6 @@
 package topdown
 
 import (
-	"encoding/json"
 	"errors"
 	"fmt"
 	"math"
@@ -113,7 +112,7 @@ func toSafeUnixNano(t time.Time, iter func(*ast.Term) error) error {
 		return errors.New("time outside of valid range")
 	}
 
-	return iter(ast.NewTerm(ast.Number(int64ToJSONNumber(t.UnixNano()))))
+	return iter(ast.IntNumberTerm(int(t.UnixNano())))
 }
 
 func builtinTimeNowNanos(bctx BuiltinContext, _ []*ast.Term, iter func(*ast.Term) error) error {
@@ -170,7 +169,7 @@ func builtinParseDurationNanos(_ BuiltinContext, operands []*ast.Term, iter func
 		return err
 	}
 
-	return iter(ast.NumberTerm(int64ToJSONNumber(ns)))
+	return iter(ast.IntNumberTerm(int(ns)))
 }
 
 // Represent exposed constants for formatting from the stdlib time pkg
@@ -404,10 +403,6 @@ func tzTime(a ast.Value) (t time.Time, lay string, err error) {
 	}
 
 	return time.Unix(0, i64).In(loc), layout, nil
-}
-
-func int64ToJSONNumber(i int64) json.Number {
-	return json.Number(strconv.FormatInt(i, 10))
 }
 
 func init() {

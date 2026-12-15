@@ -8,12 +8,10 @@ import (
 	"bytes"
 	"context"
 	"crypto/rand"
-	"encoding/json"
 	"errors"
 	"fmt"
 	"io"
 	"os"
-	"strconv"
 	"time"
 
 	"github.com/tetratelabs/wazero"
@@ -85,7 +83,7 @@ func (d *builtinDispatcher) Reset(ctx context.Context,
 		Context:                ctx,
 		Metrics:                metrics.New(),
 		Seed:                   seed,
-		Time:                   ast.NumberTerm(json.Number(strconv.FormatInt(ns.UnixNano(), 10))),
+		Time:                   ast.IntNumberTerm(ns.UnixNano()),
 		Cancel:                 topdown.NewCancel(),
 		Runtime:                nil,
 		Cache:                  make(builtins.Cache),

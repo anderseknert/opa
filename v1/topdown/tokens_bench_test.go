@@ -59,7 +59,7 @@ func BenchmarkTokens(b *testing.B) {
 	// disabled and the io_jwt_keys cache is enabled.
 	bctx := BuiltinContext{
 		Context:                     ctx,
-		Time:                        ast.NumberTerm(int64ToJSONNumber(time.Now().UnixNano())),
+		Time:                        ast.IntNumberTerm(int(time.Now().UnixNano())),
 		InterQueryBuiltinValueCache: cache.NewInterQueryValueCache(ctx, &cache.Config{}),
 	}
 
@@ -129,7 +129,7 @@ func BenchmarkTokens_Cache(b *testing.B) {
 
 	bctx := BuiltinContext{
 		Context: ctx,
-		Time:    ast.NumberTerm(int64ToJSONNumber(time.Now().UnixNano())),
+		Time:    ast.IntNumberTerm(int(time.Now().UnixNano())),
 		InterQueryBuiltinValueCache: cache.NewInterQueryValueCache(ctx, &cache.Config{
 			InterQueryBuiltinValueCache: cache.InterQueryBuiltinValueCacheConfig{
 				NamedCacheConfigs: map[string]*cache.NamedValueCacheConfig{

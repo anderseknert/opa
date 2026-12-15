@@ -1298,7 +1298,7 @@ func (e *eval) evalCall(terms []*ast.Term, iter unifyIterator) error {
 		}
 
 		if e.time == nil {
-			e.time = ast.NumberTerm(int64ToJSONNumber(e.timeStart))
+			e.time = ast.IntNumberTerm(int(e.timeStart))
 		}
 
 		eval.bctxStore = BuiltinContext{

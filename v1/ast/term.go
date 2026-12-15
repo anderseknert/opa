@@ -83,9 +83,9 @@ func InterfaceToValue(x any) (Value, error) {
 		}
 		return NumberChecked(string(x))
 	case int:
-		return InternedValueOr(x, newIntNumberValue), nil
+		return InternedValueOr(x, bestIntValue), nil
 	case int64:
-		return InternedValueOr(x, newInt64NumberValue), nil
+		return InternedValueOr(x, bestIntValue), nil
 	case uint64:
 		return InternedValueOr(x, newUint64NumberValue), nil
 	case float64:
@@ -750,6 +750,8 @@ func (bol Boolean) String() string {
 	return strconv.FormatBool(bool(bol))
 }
 
+var _ Numeric = Number("0")
+
 // Number represents a numeric value as defined by JSON.
 type Number json.Number
 
@@ -847,15 +849,10 @@ func (num Number) String() string {
 	return string(num)
 }
 
-func newIntNumberValue(i int) Value {
-	return Number(strconv.Itoa(i))
-}
-
-func newInt64NumberValue(i int64) Value {
-	return Number(strconv.FormatInt(i, 10))
-}
-
 func newUint64NumberValue(u uint64) Value {
+	if u <= math.MaxInt64 {
+		return Int64(u)
+	}
 	return Number(strconv.FormatUint(u, 10))
 }
 
@@ -882,7 +879,6 @@ func validateNumber(s string) error {
 	if exp > maxNumberExp || exp < -maxNumberExp || f.IsInf() { // +/- inf, exp is 0
 		return errNumberTooBig
 	}
-
 	return nil
 }
 

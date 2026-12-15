@@ -21,21 +21,46 @@ var (
 )
 
 func builtinNumbersRange(bctx BuiltinContext, operands []*ast.Term, iter func(*ast.Term) error) error {
-	if canGenerateCheapRange(operands) {
-		return generateCheapRange(operands, 1, iter)
+	x, err := builtins.IntOperand(operands[0].Value, 1)
+	xIsInt := err == nil
+
+	y, err := builtins.IntOperand(operands[1].Value, 2)
+	yIsInt := err == nil
+
+	if xIsInt && yIsInt {
+		if ast.HasInternedIntNumberTerm(x) && ast.HasInternedIntNumberTerm(y) {
+			return generateCheapRange(operands, 1, iter)
+		}
+
+		var terms []*ast.Term
+
+		if x <= y {
+			terms = make([]*ast.Term, 0, y-x+1)
+			for i := x; i <= y; i += 1 {
+				terms = append(terms, ast.InternedTerm(i))
+			}
+		} else {
+			terms = make([]*ast.Term, 0, x-y+1)
+			for i := x; i >= y; i -= 1 {
+				terms = append(terms, ast.InternedTerm(i))
+			}
+		}
+
+		return iter(ast.ArrayTerm(terms...))
+
 	}
 
-	x, err := builtins.BigIntOperand(operands[0].Value, 1)
+	xb, err := builtins.BigIntOperand(operands[0].Value, 1)
 	if err != nil {
 		return err
 	}
 
-	y, err := builtins.BigIntOperand(operands[1].Value, 2)
+	yb, err := builtins.BigIntOperand(operands[1].Value, 2)
 	if err != nil {
 		return err
 	}
 
-	ast, err := generateRange(bctx, x, y, one, "numbers.range")
+	ast, err := generateRange(bctx, xb, yb, one, "numbers.range")
 	if err != nil {
 		return err
 	}

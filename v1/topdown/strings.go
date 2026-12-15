@@ -960,14 +960,17 @@ func builtinSprintf(_ BuiltinContext, operands []*ast.Term, iter func(*ast.Term)
 	// Optimized path for where sprintf is used as a "to_string" function for
 	// a single integer, i.e. sprintf("%d", [x]) where x is an integer.
 	if s == "%d" && a.Len() == 1 {
-		if n, ok := a.Elem(0).Value.(ast.Numeric); ok && !isFloatNumber(n.String()) {
-			if i, ok := n.Int64(); ok {
-				if interned := ast.InternedIntegerString(int(i)); interned != nil {
-					return iter(interned)
+		if n, ok := a.Elem(0).Value.(ast.Numeric); ok {
+			if ns := n.String(); !isFloatNumber(ns) {
+				if i, ok := n.Int64(); ok {
+					if interned := ast.InternedIntegerString(int(i)); interned != nil {
+						return iter(interned)
+					}
+					return iter(ast.InternedTerm(ns))
 				}
-				return iter(ast.StringTerm(strconv.Itoa(int(i))))
 			}
 		}
+
 	}
 
 	args := make([]any, a.Len())
@@ -993,7 +996,7 @@ func builtinSprintf(_ BuiltinContext, operands []*ast.Term, iter func(*ast.Term)
 		case ast.String:
 			args[i] = string(v)
 		default:
-			args[i] = t.Value.String()
+			args[i] = t.Value
 		}
 	}
 

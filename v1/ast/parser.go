@@ -2814,6 +2814,14 @@ func (p *Parser) parseNumber() *Term {
 				return &Term{Value: term.Value, Location: loc}
 			}
 		}
+		if len(p.s.lit) < 19 {
+			i64, err := strconv.ParseInt(p.s.lit, 10, 64)
+			if err != nil {
+				p.illegal("invalid integer")
+				return nil
+			}
+			return &Term{Value: Int64(i64), Location: loc}
+		}
 
 		return NumberTerm(json.Number(p.s.lit)).SetLocation(loc)
 	}

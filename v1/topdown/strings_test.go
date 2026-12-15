@@ -32,13 +32,13 @@ func TestBuiltinSprintf(t *testing.T) {
 		{
 			note:   "integer",
 			format: "%d",
-			args:   ast.NewArray(ast.NumberTerm("42")),
+			args:   ast.NewArray(ast.InternedTerm(42)),
 			exp:    "42",
 		},
 		{
 			note:   "integer, multiple args",
 			format: "%d-%d",
-			args:   ast.NewArray(ast.NumberTerm("42"), ast.NumberTerm("-1")),
+			args:   ast.NewArray(ast.InternedTerm(42), ast.InternedTerm(-1)),
 			exp:    "42--1",
 		},
 		{
