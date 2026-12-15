@@ -1035,7 +1035,7 @@ func reset(obj *object) {
 func BenchmarkInterfaceToValueInt(b *testing.B) {
 	// 0 allocs
 	b.Run("interned int value", func(b *testing.B) {
-		exp := newIntNumberValue(123)
+		exp := bestIntValue(123)
 		var act Value
 
 		for b.Loop() {
@@ -1049,7 +1049,7 @@ func BenchmarkInterfaceToValueInt(b *testing.B) {
 
 	// 2 allocs
 	b.Run("non-interned int value", func(b *testing.B) {
-		exp := newIntNumberValue(12345)
+		exp := bestIntValue(12345)
 		var act Value
 
 		for b.Loop() {

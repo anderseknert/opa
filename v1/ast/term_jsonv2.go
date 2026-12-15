@@ -76,6 +76,10 @@ func (num Number) MarshalJSON() ([]byte, error) {
 	return jsonv2.MarshalMarshalerTo(num)
 }
 
+func (i Uint8) MarshalJSONTo(e *jsontext.Encoder) error {
+	return e.WriteToken(jsontext.Uint(uint64(i)))
+}
+
 func (str String) MarshalJSONTo(e *jsontext.Encoder) error {
 	return e.WriteToken(jsontext.String(string(str)))
 }
